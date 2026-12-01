@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Descritor CDI 4.1 para descoberta de beans e ativação de interceptadores -->
+<beans xmlns="https://jakarta.ee/xml/ns/jakartaee"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/beans_4_1.xsd"
+       version="4.1"
+       bean-discovery-mode="all">
+
+    <!-- Lista de interceptadores CDI habilitados na aplicação -->
+    <interceptors>
+        <!-- Interceptador responsável pelo controle transacional automático com Hibernate -->
+        <class>com.deividnn.feedreader.util.hibernate.TransactionManager</class>
+    </interceptors>
+</beans>

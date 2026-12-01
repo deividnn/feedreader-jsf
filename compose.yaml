@@ -1,0 +1,73 @@
+# Orquestração Docker Compose compatível com Kiri (https://runkiri.com/) para o projeto feedreader-jsf
+services:
+  # Serviço do banco de dados relacional PostgreSQL 17 em imagem Alpine enxuta
+  db:
+    # Imagem oficial leve do PostgreSQL 17
+    image: postgres:17-alpine
+    # Nome amigável do container de banco de dados
+    container_name: feedreader-postgres
+    # Variáveis de inicialização da base, usuário e senha do PostgreSQL
+    environment:
+      # Nome do banco de dados criado automaticamente no primeiro start
+      POSTGRES_DB: feedreader
+      # Usuário proprietário da base de dados
+      POSTGRES_USER: feedreader
+      # Senha do usuário do banco de dados
+      POSTGRES_PASSWORD: feedreader
+    # Bind explícito em IPv4 local para evitar travamentos de proxy IPv6 no Windows/WSL 2
+    ports:
+      - "127.0.0.1:5432:5432"
+    # Volume nomeado para preservar os feeds cadastrados entre reinicializações
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Verificação de saúde garantindo que o PostgreSQL aceita conexões antes de subir a aplicação
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedreader -d feedreader"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # Serviço da aplicação web Jakarta Faces 4.1 + PrimeFaces 16 em Apache Tomcat 11
+  app:
+    # Nome da imagem produzida pelo Dockerfile (evita rebuild desnecessário quando já construída)
+    image: feedreader-jsf-app
+    # Constrói a imagem a partir do Dockerfile multi-stage na raiz do repositório
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Nome amigável do container da aplicação
+    container_name: feedreader-app
+    # Aguarda o banco PostgreSQL reportar estado healthy antes de iniciar o Tomcat
+    depends_on:
+      db:
+        condition: service_healthy
+    # Variáveis de ambiente lidas por SessionFactoryBuilder para sobrescrever hibernate.cfg.xml
+    environment:
+      # Driver JDBC do PostgreSQL
+      DB_DRIVER: org.postgresql.Driver
+      # URL JDBC apontando para o serviço db dentro da rede do compose
+      DB_URL: jdbc:postgresql://db:5432/feedreader
+      # Usuário do banco de dados
+      DB_USER: feedreader
+      # Senha do banco de dados
+      DB_PASSWORD: feedreader
+      # Estratégia de atualização automática de tabelas do Hibernate
+      HIBERNATE_HBM2DDL: update
+      # Desabilita log de SQL bruto em produção
+      HIBERNATE_SHOW_SQL: "false"
+    # Bind explícito em IPv4 (127.0.0.1) para acesso estável via http://localhost:8080/feedreader-jsf/
+    ports:
+      - "127.0.0.1:8080:8080"
+    # Healthcheck HTTP nativo via bash /dev/tcp (sem exigir curl/wget na imagem enxuta tomcat:11-jre25)
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c \"exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /feedreader-jsf/index.jsf HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n 1 <&3 | grep -q '200'\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+# Declaração de volumes persistentes gerenciados pelo runtime de containers
+volumes:
+  # Volume de dados do PostgreSQL
+  postgres_data:

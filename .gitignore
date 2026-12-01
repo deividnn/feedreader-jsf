@@ -1,1 +1,19 @@
+# Build Maven
 /target/
+target/
+
+# IDEs e editores
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nb-configuration.xml
+nbactions.xml
+*.NavData
+
+# Logs e arquivos temporários
+*.log
+.DS_Store
+Thumbs.db

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Configuração de contexto do Apache Tomcat 11 para a aplicação /feedreader-jsf -->
 <Context path="/feedreader-jsf" reloadable="false">
-    <!-- disables storage of sessions across restarts --> 
+    <!-- Desabilita a persistência de sessões em disco entre reinicializações do Tomcat -->
     <Manager pathname=""/>
-    <Resource name="BeanManager" auth="Container" 
-        type="javax.enterprise.inject.spi.BeanManager" 
-        factory="org.jboss.weld.resources.ManagerObjectFactory"/>
+
+    <!-- Registra o BeanManager do Weld CDI 4.1 no namespace JNDI do Tomcat -->
+    <Resource name="BeanManager"
+              auth="Container"
+              type="jakarta.enterprise.inject.spi.BeanManager"
+              factory="org.jboss.weld.resources.ManagerObjectFactory"/>
 </Context>
