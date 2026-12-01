@@ -1,0 +1,23 @@
+# Artefatos de build local
+target/
+
+# Metadados Git
+.git/
+.gitignore
+
+# Arquivos de IDE e sistema
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nb-configuration.xml
+*.log
+
+# Documentação e scripts de host que não entram na imagem
+README.md
+scripts/
+compose.yaml
+Dockerfile
+.dockerignore

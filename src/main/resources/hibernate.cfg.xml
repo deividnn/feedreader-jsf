@@ -1,25 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN" 
-"http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<!-- Configuração padrão do Hibernate ORM 6.6 com pool de conexões HikariCP -->
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
 <hibernate-configuration>
+    <!-- Fábrica de sessões do Hibernate (valores podem ser sobrescritos por variáveis de ambiente DB_*) -->
     <session-factory>
-        <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+        <!-- Driver JDBC padrão para conexão ao PostgreSQL -->
         <property name="hibernate.connection.driver_class">org.postgresql.Driver</property>
-        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/teste</property>
-        <property name="hibernate.connection.username">deivid</property>
-        <property name="hibernate.connection.password">deivid</property>
-        
+        <!-- URL JDBC padrão do banco PostgreSQL (sobrescrita por DB_URL em containers/testes) -->
+        <property name="hibernate.connection.url">jdbc:postgresql://localhost:5432/feedreader</property>
+        <!-- Usuário padrão do banco de dados (sobrescrito por DB_USER) -->
+        <property name="hibernate.connection.username">feedreader</property>
+        <!-- Senha padrão do banco de dados (sobrescrita por DB_PASSWORD) -->
+        <property name="hibernate.connection.password">feedreader</property>
+
+        <!-- Estratégia de atualização automática do esquema relacional -->
         <property name="hibernate.hbm2ddl.auto">update</property>
-        <property name="hibernate.show_sql">true</property>
-    
-        <property name="hibernate.connection.provider_class">org.hibernate.connection.C3P0ConnectionProvider</property>		
-        <property name="hibernate.c3p0.max_size">20</property>
-        <property name="hibernate.c3p0.min_size">10</property>
-        <property name="hibernate.c3p0.acquire_increment">1</property>
-        <property name="hibernate.c3p0.idle_test_period">3000</property>
-        <property name="hibernate.c3p0.max_statements" >50</property>
-        <property name="hibernate.c3p0.timeout" >1800</property>
-    
-        <mapping class="entidades.Feed"/>
+        <!-- Desabilita impressão de SQL bruto no console por padrão (controlável por HIBERNATE_SHOW_SQL) -->
+        <property name="hibernate.show_sql">false</property>
+
+        <!-- Provedor de pool de conexões HikariCP -->
+        <property name="hibernate.connection.provider_class">org.hibernate.hikaricp.internal.HikariCPConnectionProvider</property>
+        <!-- Número mínimo de conexões ociosas mantidas no pool -->
+        <property name="hibernate.hikari.minimumIdle">2</property>
+        <!-- Número máximo de conexões simultâneas no pool -->
+        <property name="hibernate.hikari.maximumPoolSize">10</property>
+        <!-- Tempo máximo em milissegundos que uma conexão ociosa permanece no pool -->
+        <property name="hibernate.hikari.idleTimeout">300000</property>
+        <!-- Tempo máximo em milissegundos de espera por uma conexão disponível -->
+        <property name="hibernate.hikari.connectionTimeout">20000</property>
+
+        <!-- Registro da entidade JPA Feed no mapeamento do Hibernate -->
+        <mapping class="com.deividnn.feedreader.entity.Feed"/>
     </session-factory>
 </hibernate-configuration>

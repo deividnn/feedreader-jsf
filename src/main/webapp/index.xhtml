@@ -1,91 +1,140 @@
-<?xml version='1.0' encoding='UTF-8' ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
-    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Página principal Jakarta Faces 4.1 + PrimeFaces 16 para gerenciamento e leitura de feeds RSS -->
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:h="http://xmlns.jcp.org/jsf/html"
-      xmlns:p="http://primefaces.org/ui"
-      xmlns:f="http://xmlns.jcp.org/jsf/core">
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces">
+
+    <!-- Cabeçalho HTML gerenciado pelo Jakarta Faces para injeção automática de CSS/JS do PrimeFaces -->
     <h:head>
-        <title>Feeds</title>
+        <!-- Título exibido na aba do navegador -->
+        <title>Feeds RSS</title>
+        <!-- Estilos leves para melhor legibilidade e espaçamento da interface -->
+        <style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+                font-size: 13px;
+                margin: 16px;
+            }
+            .acoes-barra {
+                margin-bottom: 12px;
+            }
+            .acoes-coluna .ui-button {
+                margin-right: 4px;
+            }
+            .feed-item-titulo {
+                font-weight: bold;
+                display: block;
+                font-size: 1.05em;
+                margin-bottom: 4px;
+            }
+        </style>
     </h:head>
-    <h:body style="font-size: 10px">
+
+    <!-- Corpo da página contendo o formulário principal de CRUD e leitura de feeds -->
+    <h:body>
+        <!-- Formulário principal atualizado via AJAX nas ações de cadastro, edição, exclusão e leitura -->
         <h:form id="form">
-            <p:messages closable="true"/>
+            <!-- Componente global de exibição de mensagens informativas, avisos e erros -->
+            <p:messages id="messages" closable="true" showDetail="false"/>
+            <!-- Diretiva PrimeFaces que posiciona o foco automaticamente no primeiro campo editável -->
             <p:focus context="@form"/>
 
-            <p:commandButton value="Inserir"
-                             icon="ui-icon-plus"
-                             immediate="true"
-                             update="@form"
-                             rendered="#{feedBean.edicao eq false}"
-                             actionListener="#{feedBean.editar()}"/>
+            <!-- Barra superior com botão de inserção de novo feed quando fora do modo de edição -->
+            <div class="acoes-barra">
+                <p:commandButton id="btnInserir"
+                                 value="Inserir"
+                                 icon="pi pi-plus"
+                                 immediate="true"
+                                 update="@form"
+                                 rendered="#{!feedBean.edicao}"
+                                 actionListener="#{feedBean.editar()}"/>
+            </div>
 
-
-            <p:panelGrid columns="2"
+            <!-- Formulário de cadastro e edição de feed exibido em tabela de 2 colunas quando em modo de edição -->
+            <p:panelGrid id="painelEdicao"
+                         columns="2"
+                         layout="tabular"
                          rendered="#{feedBean.edicao}">
 
-                <p:outputLabel value="Codigo"
-                               rendered="#{feedBean.feed.id ne null}" />
-                <p:inputText value="#{feedBean.feed.id}"
+                <!-- Campo somente leitura exibindo o código do feed durante edição de registro existente -->
+                <p:outputLabel value="Código"
+                               for="codigo"
+                               rendered="#{feedBean.feed.id ne null}"/>
+                <p:inputText id="codigo"
+                             value="#{feedBean.feed.id}"
                              rendered="#{feedBean.feed.id ne null}"
                              disabled="true"/>
 
+                <!-- Campo obrigatório para descrição do feed (máximo 100 caracteres) -->
                 <p:outputLabel value="Descrição" for="desc"/>
-                <p:inputText value="#{feedBean.feed.descricao}"
+                <p:inputText id="desc"
+                             value="#{feedBean.feed.descricao}"
                              maxlength="100"
-                             id="desc"
                              size="50"
-                             requiredMessage="digite a descricao"
-                             required="true"/>
+                             required="true"
+                             requiredMessage="Digite a descrição"/>
 
-                <p:outputLabel value="Url" for="url"/>
-                <p:inputText value="#{feedBean.feed.url}"
+                <!-- Campo obrigatório para URL do feed RSS/Atom (máximo 200 caracteres) -->
+                <p:outputLabel value="URL" for="url"/>
+                <p:inputText id="url"
+                             value="#{feedBean.feed.url}"
                              maxlength="200"
-                             id="url"
                              size="70"
-                             requiredMessage="digite a url"
-                             required="true"/>
+                             required="true"
+                             requiredMessage="Digite a URL"/>
 
-                <p:commandButton value="Salvar"
-                                 icon="ui-icon-check"
+                <!-- Botão para salvar o feed com diálogo de confirmação global -->
+                <p:commandButton id="btnSalvar"
+                                 value="Salvar"
+                                 icon="pi pi-check"
                                  update="@form"
                                  actionListener="#{feedBean.salvar()}">
-                    <p:confirm header="Confirmação" 
-                               message="Tem certeza?"
-                               icon="ui-icon-alert" />
+                    <!-- Confirmação antes de persistir os dados -->
+                    <p:confirm header="Confirmação"
+                               message="Tem certeza que deseja salvar?"
+                               icon="pi pi-exclamation-triangle"/>
                 </p:commandButton>
 
-                <p:commandButton value="Cancelar"
-                                 icon="ui-icon-cancel"
+                <!-- Botão para cancelar a edição sem validar os campos do formulário -->
+                <p:commandButton id="btnCancelar"
+                                 value="Cancelar"
+                                 icon="pi pi-times"
                                  immediate="true"
                                  update="@form"
                                  rendered="#{feedBean.edicao}"
                                  actionListener="#{feedBean.cancelar()}">
+                    <!-- Confirmação antes de descartar a edição atual -->
                     <p:confirm header="Confirmação"
-                               message="Tem certeza que quer cancelar?" 
-                               icon="ui-icon-alert" />
+                               message="Tem certeza que quer cancelar?"
+                               icon="pi pi-exclamation-triangle"/>
                 </p:commandButton>
-
             </p:panelGrid>
 
-            <p:dataTable value="#{feedBean.feeds}"
+            <!-- Tabela interativa de feeds cadastrados com ordenação, filtro e rolagem -->
+            <p:dataTable id="tabelaFeeds"
+                         value="#{feedBean.feeds}"
                          var="p"
-                         rendered="#{feedBean.edicao eq false and feedBean.verfeed eq false}"
-                         emptyMessage="nenhum feed cadastrado"
+                         rendered="#{!feedBean.edicao and !feedBean.verfeed}"
+                         emptyMessage="Nenhum feed cadastrado"
                          scrollable="true"
-                         scrollHeight="400"
-                         >
+                         scrollHeight="400">
 
+                <!-- Cabeçalho da tabela -->
                 <f:facet name="header">Feeds Cadastrados</f:facet>
 
-                <p:column  headerText="Codigo" 
-                           sortBy="#{p.id}"
-                           width="100"
-                           filterBy="#{p.id}" 
-                           filterMatchMode="contains">
+                <!-- Coluna do identificador numérico com ordenação e filtro -->
+                <p:column headerText="Código"
+                          sortBy="#{p.id}"
+                          width="100"
+                          filterBy="#{p.id}"
+                          filterMatchMode="contains">
                     <h:outputText value="#{p.id}"/>
                 </p:column>
 
+                <!-- Coluna da descrição do feed com ordenação e filtro -->
                 <p:column headerText="Descrição"
                           sortBy="#{p.descricao}"
                           filterBy="#{p.descricao}"
@@ -93,87 +142,115 @@
                     <h:outputText value="#{p.descricao}"/>
                 </p:column>
 
-                <p:column headerText="Url"
+                <!-- Coluna da URL do feed com ordenação e filtro -->
+                <p:column headerText="URL"
                           sortBy="#{p.url}"
                           filterBy="#{p.url}"
                           filterMatchMode="contains">
                     <h:outputText value="#{p.url}"/>
                 </p:column>
 
-                <p:column  headerText="Data/Hora"
-                           sortBy="#{p.datahora}"
-                           width="150"
-                           filterBy="#{p.datahora}" 
-                           filterMatchMode="contains">
+                <!-- Coluna de data e hora formatada no padrão brasileiro para LocalDateTime -->
+                <p:column headerText="Data/Hora"
+                          sortBy="#{p.datahora}"
+                          width="160"
+                          filterBy="#{p.datahora}"
+                          filterMatchMode="contains">
                     <h:outputText value="#{p.datahora}">
-                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm:ss"/>
                     </h:outputText>
                 </p:column>
 
+                <!-- Coluna de ações disponíveis para cada feed listado -->
                 <p:column headerText="Ações"
-                          width="200">
+                          width="260"
+                          styleClass="acoes-coluna">
 
+                    <!-- Botão para ler os itens publicados no feed selecionado -->
                     <p:commandButton value="Ver"
-                                     icon="ui-icon-search"
+                                     icon="pi pi-eye"
                                      immediate="true"
                                      actionListener="#{feedBean.ver(p)}"
                                      update="@form"/>
 
+                    <!-- Botão para editar os dados do feed selecionado -->
                     <p:commandButton value="Editar"
-                                     icon="ui-icon-pencil"
+                                     icon="pi pi-pencil"
                                      immediate="true"
                                      actionListener="#{feedBean.editar(p)}"
                                      update="@form"/>
 
+                    <!-- Botão para excluir o feed selecionado mediante confirmação -->
                     <p:commandButton value="Excluir"
-                                     icon="ui-icon-trash"
+                                     icon="pi pi-trash"
                                      immediate="true"
                                      update="@form"
                                      actionListener="#{feedBean.excluir(p)}">
+                        <!-- Confirmação de exclusão -->
                         <p:confirm header="Confirmação"
-                                   message="Tem certeza que quer excluir?" 
-                                   icon="ui-icon-alert" />               
+                                   message="Tem certeza que quer excluir?"
+                                   icon="pi pi-exclamation-triangle"/>
                     </p:commandButton>
                 </p:column>
-
             </p:dataTable>
 
-            <p:commandButton value="Voltar"
-                             icon="ui-icon-cancel"
-                             immediate="true"
-                             update="@form"
-                             rendered="#{feedBean.verfeed}"
-                             actionListener="#{feedBean.cancelar()}"/>
+            <!-- Botão para retornar à listagem principal quando em modo de leitura de feed -->
+            <div class="acoes-barra">
+                <p:commandButton id="btnVoltar"
+                                 value="Voltar"
+                                 icon="pi pi-arrow-left"
+                                 immediate="true"
+                                 update="@form"
+                                 rendered="#{feedBean.verfeed}"
+                                 actionListener="#{feedBean.cancelar()}"/>
+            </div>
 
-
-            <p:panel header="#{feedBean.feed.descricao}"
+            <!-- Painel de leitura exibindo os itens carregados do feed RSS selecionado -->
+            <p:panel id="painelLeitura"
+                     header="#{feedBean.feed.descricao}"
                      rendered="#{feedBean.verfeed}">
-                <p:feedReader
-                    value="#{feedBean.feed.url}" var="feed" >            
-                    <h:outputText value="#{feed.title}" 
-                                  style="font-weight: bold;display:block"/><br/>
-                    <h:outputText value="#{feed.description.value}"
-                                  escape="false"/><br/>
-                    <h:outputText value="#{feed.publishedDate}" >
-                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
-                    </h:outputText><br/>
-                    <h:outputLink value="#{feed.link}" 
-                                  style="color: blue"
-                                  target="_blank" >acessar</h:outputLink>
-                    <p:separator />
-                </p:feedReader>
+
+                <!-- Mensagem informativa caso o feed não possua itens disponíveis -->
+                <h:outputText value="Nenhum item encontrado neste feed."
+                              rendered="#{empty feedBean.itensFeed}"/>
+
+                <!-- Iteração sobre cada item lido do feed RSS/Atom -->
+                <ui:repeat value="#{feedBean.itensFeed}" var="item">
+                    <!-- Título da publicação -->
+                    <h:outputText value="#{item.titulo()}"
+                                  styleClass="feed-item-titulo"/>
+                    <!-- Descrição ou resumo da publicação -->
+                    <h:outputText value="#{item.descricao()}"
+                                  escape="false"/>
+                    <br/>
+                    <!-- Data de publicação formatada quando presente -->
+                    <h:outputText value="#{item.dataPublicacao()}"
+                                  rendered="#{not empty item.dataPublicacao()}"/>
+                    <br/>
+                    <!-- Link externo para abrir a matéria original em nova aba -->
+                    <h:outputLink value="#{item.link()}"
+                                  style="color: #0b57d0"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  rendered="#{not empty item.link()}">Acessar</h:outputLink>
+                    <!-- Separador visual entre itens do feed (PrimeFaces 16) -->
+                    <p:divider/>
+                </ui:repeat>
             </p:panel>
 
+            <!-- Diálogo global de confirmação reutilizado pelos botões Salvar, Cancelar e Excluir -->
             <p:confirmDialog global="true" appendTo="@(body)">
-                <p:commandButton value="Sim" type="button" 
+                <!-- Botão de confirmação positiva do diálogo global -->
+                <p:commandButton value="Sim"
+                                 type="button"
                                  styleClass="ui-confirmdialog-yes"
-                                 icon="ui-icon-check" />
-                <p:commandButton value="Nao" type="button" 
-                                 styleClass="ui-confirmdialog-no" 
-                                 icon="ui-icon-close" />
+                                 icon="pi pi-check"/>
+                <!-- Botão de confirmação negativa do diálogo global -->
+                <p:commandButton value="Não"
+                                 type="button"
+                                 styleClass="ui-confirmdialog-no"
+                                 icon="pi pi-times"/>
             </p:confirmDialog>
-
-        </h:form>        
+        </h:form>
     </h:body>
 </html>
-

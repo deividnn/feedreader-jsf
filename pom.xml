@@ -1,96 +1,272 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<!-- Manifesto de build Maven do projeto feedreader-jsf modernizado para Java 25 LTS e Jakarta EE 11 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <!-- Versão do modelo POM do Maven -->
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.dnn</groupId>
+    <!-- Identificação do artefato no padrão de pacote do projeto -->
+    <groupId>com.deividnn</groupId>
     <artifactId>feedreader-jsf</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
+    <!-- Empacotamento como aplicação web (WAR) para deploy no Apache Tomcat 11 -->
     <packaging>war</packaging>
 
+    <!-- Nome legível da aplicação -->
     <name>feedreader-jsf</name>
+    <!-- Descrição resumida do projeto -->
+    <description>Aplicação Jakarta Faces e PrimeFaces para gerenciamento e leitura de feeds RSS</description>
 
+    <!-- Propriedades centralizadas de compilação, codificação e versões das dependências e plugins -->
     <properties>
+        <!-- Codificação padrão UTF-8 para código-fonte e relatórios -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Versão alvo de compilação Java 25 LTS -->
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <!-- Versões das bibliotecas de produção -->
+        <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
+        <mojarra.version>4.1.21</mojarra.version>
+        <primefaces.version>16.0.3</primefaces.version>
+        <rssreader.version>3.12.0</rssreader.version>
+        <weld.version>6.0.4.Final</weld.version>
+        <hibernate.version>6.6.59.Final</hibernate.version>
+        <postgresql.version>42.7.15</postgresql.version>
+        <jboss-logging.version>3.6.1.Final</jboss-logging.version>
+        <slf4j.version>2.0.20</slf4j.version>
+
+        <!-- Versões das bibliotecas de teste unitário e integrado -->
+        <junit.version>6.1.3</junit.version>
+        <mockito.version>5.25.0</mockito.version>
+        <tomcat.embed.version>11.0.24</tomcat.embed.version>
+        <htmlunit.version>5.9.0</htmlunit.version>
+        <h2.version>2.5.252</h2.version>
+
+        <!-- Versões dos plugins Maven -->
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
     </properties>
-    
+
+    <!-- Gerenciamento centralizado de BOMs para manter consistência de versões em testes -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- BOM oficial do JUnit Jupiter -->
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>${junit.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- BOM oficial do Mockito -->
+            <dependency>
+                <groupId>org.mockito</groupId>
+                <artifactId>mockito-bom</artifactId>
+                <version>${mockito.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- Dependências da aplicação e da suíte de testes -->
     <dependencies>
-        <!-- implementação do JSF -->
+        <!-- API Jakarta Servlet 6.1 fornecida pelo servidor Apache Tomcat 11 -->
+        <dependency>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>${jakarta.servlet.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Implementação de referência do Jakarta Faces 4.1 (Eclipse Mojarra) -->
         <dependency>
             <groupId>org.glassfish</groupId>
-            <artifactId>javax.faces</artifactId>
-            <version>2.2.14</version>
+            <artifactId>jakarta.faces</artifactId>
+            <version>${mojarra.version}</version>
         </dependency>
-        <!-- biblioteca de componentes do Primefaces  -->
+
+        <!-- Biblioteca de componentes ricos PrimeFaces 16 (nativamente Jakarta EE) -->
         <dependency>
             <groupId>org.primefaces</groupId>
             <artifactId>primefaces</artifactId>
-            <version>6.1</version>
+            <version>${primefaces.version}</version>
         </dependency>
-        <!-- nucleo do hibernate -->
+
+        <!-- Leitor RSS/Atom utilizado pelo componente p:feedReader do PrimeFaces moderno -->
         <dependency>
-            <groupId>org.hibernate</groupId>
+            <groupId>com.apptasticsoftware</groupId>
+            <artifactId>rssreader</artifactId>
+            <version>${rssreader.version}</version>
+        </dependency>
+
+        <!-- Provedor CDI 4.1 empacotado para servidores Servlet puros como o Apache Tomcat 11 -->
+        <dependency>
+            <groupId>org.jboss.weld.servlet</groupId>
+            <artifactId>weld-servlet-shaded</artifactId>
+            <version>${weld.version}</version>
+        </dependency>
+
+        <!-- Núcleo do Hibernate ORM 6.6 LTS compatível com Jakarta Persistence -->
+        <dependency>
+            <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
-            <version>5.2.12.Final</version>
+            <version>${hibernate.version}</version>
         </dependency>
-         <!-- pool de conexoes -->
+
+        <!-- Integração do Hibernate ORM com o pool de conexões moderno HikariCP -->
         <dependency>
-            <groupId>org.hibernate</groupId>
-            <artifactId>hibernate-c3p0</artifactId>
-            <version>5.2.12.Final</version>
+            <groupId>org.hibernate.orm</groupId>
+            <artifactId>hibernate-hikaricp</artifactId>
+            <version>${hibernate.version}</version>
         </dependency>
-         <!-- driver jdbc do postgresql -->
+
+        <!-- Driver JDBC oficial e atualizado do PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>9.4.1212</version>
+            <version>${postgresql.version}</version>
         </dependency>
-         <!-- biblioteca do javaee -->
+
+        <!-- Versão unificada do JBoss Logging exigida simultaneamente pelo Weld 6 e Hibernate 6 -->
         <dependency>
-            <groupId>javax</groupId>
-            <artifactId>javaee-api</artifactId>
-            <version>7.0</version>
+            <groupId>org.jboss.logging</groupId>
+            <artifactId>jboss-logging</artifactId>
+            <version>${jboss-logging.version}</version>
         </dependency>
-         <!-- implementação do cdi -->
+
+        <!-- Fachada de logging estruturado SLF4J -->
         <dependency>
-            <groupId>org.jboss.weld.servlet</groupId>
-            <artifactId>weld-servlet</artifactId>
-            <version>2.4.5.Final</version>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>${slf4j.version}</version>
         </dependency>
-        
-        
+
+        <!-- Implementação simples do SLF4J para saída de logs em console/container -->
         <dependency>
-            <groupId>rome</groupId>
-            <artifactId>rome</artifactId>
-            <version>0.9</version>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>${slf4j.version}</version>
         </dependency>
-        
+
+        <!-- Framework JUnit Jupiter para testes unitários e integrados -->
         <dependency>
-            <groupId>org.jdom</groupId>
-            <artifactId>jdom2</artifactId>
-            <version>2.0.6</version>         
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito core para criação de mocks e stubs em testes unitários -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Integração do Mockito com a extensão do JUnit Jupiter -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Núcleo do Apache Tomcat 11 embarcado para testes integrados E2E -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.embed.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Suporte a EL e JSP do Tomcat 11 embarcado nos testes integrados -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.embed.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Suporte a WebSocket do Tomcat 11 embarcado requerido pelo Jakarta Faces 4.1 -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-websocket</artifactId>
+            <version>${tomcat.embed.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Cliente navegador headless HtmlUnit para validar fluxo JSF/PrimeFaces/AJAX E2E -->
+        <dependency>
+            <groupId>org.htmlunit</groupId>
+            <artifactId>htmlunit</artifactId>
+            <version>${htmlunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Banco relacional H2 em memória utilizado nos testes integrados sem dependência externa -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>${h2.version}</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
+    <!-- Configuração de build, empacotamento e execução dos testes -->
     <build>
+        <!-- Nome final do artefato WAR preservando o context path /feedreader-jsf -->
         <finalName>feedreader-jsf</finalName>
         <plugins>
+            <!-- Plugin de compilação Java configurado para release 25 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>${maven-compiler-plugin.version}</version>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <!-- Garante bytecode e API compatíveis com Java 25 LTS -->
+                    <release>${maven.compiler.release}</release>
                 </configuration>
-            </plugin>   
+            </plugin>
+
+            <!-- Plugin de empacotamento WAR incluindo WEB-INF/web.xml -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>3.2.0</version>
+                <version>${maven-war-plugin.version}</version>
+            </plugin>
+
+            <!-- Plugin Surefire para execução dos testes unitários (*Test) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+            </plugin>
+
+            <!-- Plugin Failsafe para execução dos testes integrados (*IT) após empacotar o WAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${maven-failsafe-plugin.version}</version>
                 <configuration>
-                    <packagingExcludes>WEB-INF/web.xml</packagingExcludes>
+                    <!-- Propriedades de sistema entregues aos testes integrados E2E -->
+                    <systemPropertyVariables>
+                        <!-- Caminho do arquivo WAR recém-empacotado para subir no Tomcat 11 embarcado -->
+                        <app.war.path>${project.build.directory}/${project.build.finalName}.war</app.war.path>
+                    </systemPropertyVariables>
                 </configuration>
-            </plugin>         
+                <executions>
+                    <!-- Liga as fases integration-test e verify ao ciclo mvn verify -->
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
-    </build>    
+    </build>
 </project>
